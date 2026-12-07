@@ -34,7 +34,7 @@ This application serves as a **portfolio of evidence** for the **1Nebula Softwar
 
 ### Backend Framework
 
-- **.NET 8.0** - Core framework
+- **.NET 10.0** - Core framework
 - **ASP.NET Core Web API** - RESTful API development
 - **Entity Framework Core** - ORM for database operations
 - **ASP.NET Core Identity** - Authentication and authorisation
@@ -83,7 +83,7 @@ The application uses **SQL Server** with the following main entities:
 
 Before running the application, ensure you have:
 
-1. **.NET 8.0 SDK** installed
+1. **.NET 10.0 SDK** installed
 
    ```
    # Verify installation by running the following command in your cmd
@@ -96,7 +96,7 @@ Before running the application, ensure you have:
      - Use the command `sqllocaldb info` to view your instances
    - [SQL Server Management Studio](https://learn.microsoft.com/en-us/ssms/install/install) (recommended)
 
-3. [**Visual Studio 2022**](https://visualstudio.microsoft.com/), or [**VS Code**](https://code.visualstudio.com/) with C# and C# Dev Kit extensions
+3. [**Visual Studio 2026**](https://visualstudio.microsoft.com/) (Visual Studio 2022 cannot build .NET 10 projects), or [**VS Code**](https://code.visualstudio.com/) with C# and C# Dev Kit extensions
 
 4. [**Docker Desktop**](https://www.docker.com/products/docker-desktop/) (only needed to run the integration tests). It must be running before you run `dotnet test`.
 

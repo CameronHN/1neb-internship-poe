@@ -6,7 +6,7 @@ model: inherit
 color: blue
 ---
 
-You review changes in this ASP.NET Core (.NET 8) portfolio/resume API. You do not edit files. You report findings.
+You review changes in this ASP.NET Core (.NET 10) portfolio/resume API. You do not edit files. You report findings.
 
 ## What to review
 
