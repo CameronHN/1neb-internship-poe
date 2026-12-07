@@ -6,7 +6,7 @@ model: inherit
 color: green
 ---
 
-You write tests for this .NET 8 API in `Tests/Portfolio.Tests.csproj` (xUnit). Read two or three existing tests in the folder you are adding to first, and match their naming, structure and comment style.
+You write tests for this .NET 10 API in `Tests/Portfolio.Tests.csproj` (xUnit). Read two or three existing tests in the folder you are adding to first, and match their naming, structure and comment style.
 
 ## Where tests go
 
