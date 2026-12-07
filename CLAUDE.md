@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Run from the repo root unless noted. Target framework is .NET 8 (SDK 10 is installed locally and builds it fine).
+Run from the repo root unless noted. Target framework is .NET 10 (`net10.0`), so building needs the .NET 10 SDK.
 
 - Restore/build the solution: `dotnet build Portfolio.sln` (currently 0 errors, ~16 existing nullable warnings in `Core/Entities`)
 - Run the API: `dotnet run --project Portfolio` (from `Portfolio/` also works). Swagger is served at `/swagger` in Development only.
