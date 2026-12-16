@@ -216,18 +216,59 @@ namespace Portfolio.Tests.UnitTests
         }
 
         /// <summary>
-        /// There is one divider under the header, then one directly above each section, so the
-        /// section at position i has i + 2 dividers above it and the page has sections + 1 in all.
+        /// With no Summary, the first drawn section's own divider is the one under the header, so
+        /// there is still exactly one divider above each section: none doubled, and none at all
+        /// when every section is empty too (16 combinations of empty and populated sections).
         /// </summary>
-        private static void AssertOneDividerAboveEachSection(byte[] pdf, List<string> firstWords)
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void SimplifiedPdf_NoSummary_HasOneDividerAboveEachSectionAndNoneDoubled(string? summary)
         {
+            var order = SimplifiedDefault.ToList();
+
+            for (var mask = 0; mask < 16; mask++)
+            {
+                var populated = order.Where((_, i) => (mask & (1 << i)) != 0).ToList();
+                var resume = FullResume(ResumeSections.ToKeys(order));
+                resume.Summary = summary;
+                if (!populated.Contains(ResumeSection.Skills)) resume.Skills = null;
+                if (!populated.Contains(ResumeSection.Experience)) resume.Experience = [];
+                if (!populated.Contains(ResumeSection.Education)) resume.Education = null;
+                if (!populated.Contains(ResumeSection.Certifications)) resume.Certification = [];
+
+                var pdf = Render(TemplateTypes.Simplified, resume);
+
+                AssertOneDividerAboveEachSection(
+                    pdf,
+                    populated.Select(key => SimplifiedTitles[key].FirstWord).ToList(),
+                    hasSummary: false
+                );
+            }
+        }
+
+        /// <summary>
+        /// There is one divider under the header (above the Summary), then one directly above
+        /// each section, so the section at position i has i + 2 dividers above it and the page
+        /// has sections + 1 in all. With no Summary, the first section's divider is the one under
+        /// the header, so the section at position i has i + 1 above it and the page has one per
+        /// section.
+        /// </summary>
+        private static void AssertOneDividerAboveEachSection(
+            byte[] pdf,
+            List<string> firstWords,
+            bool hasSummary = true
+        )
+        {
+            var headerDivider = hasSummary ? 1 : 0;
             var dividers = PdfText.GetDividerYs(pdf);
-            Assert.Equal(firstWords.Count + 1, dividers.Count);
+            Assert.Equal(firstWords.Count + headerDivider, dividers.Count);
 
             for (var i = 0; i < firstWords.Count; i++)
             {
                 var y = PdfText.GetWordY(pdf, firstWords[i]);
-                Assert.Equal(i + 2, dividers.Count(d => d > y));
+                Assert.Equal(i + 1 + headerDivider, dividers.Count(d => d > y));
             }
         }
 
