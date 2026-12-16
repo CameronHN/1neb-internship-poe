@@ -21,17 +21,18 @@ namespace Portfolio.Application.Documents
             ];
 
         // Single column, left aligned, single list of skills.
-        // The header block ends with a divider and the Summary has none of its own, so the
-        // Summary always follows the header directly. Each movable section that has data is
-        // drawn between its own divider and a gap, so no order gives a doubled or leading divider.
+        // Every block after the header has exactly one divider above it: the Summary draws the
+        // divider under the header only when it has text, and each movable section that has data
+        // is drawn between its own divider and a gap. Without a Summary, the first drawn section's
+        // divider is the one under the header, so no order or combination of empty sections gives
+        // a doubled, leading or trailing divider.
         protected override void RenderSummary(ColumnDescriptor column)
         {
-            column.Item().LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
-            column.Item().Padding(5);
-
             var summary = Model.Summary;
             if (!string.IsNullOrWhiteSpace(summary))
             {
+                column.Item().LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
+                column.Item().Padding(5);
                 column.Item().Padding(5);
 
                 column
