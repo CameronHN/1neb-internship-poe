@@ -132,7 +132,7 @@ namespace Portfolio.Tests.UnitTests
         }
 
         [Fact]
-        public void Clean_DoesNotAddTheSectionsThatWereLeftOut()
+        public void Clean_PartialList_DoesNotAddTheSectionsThatWereLeftOut()
         {
             Assert.Equal([ResumeSection.Skills], ResumeSections.Clean([" SKILLS", "bogus", "skills"]));
             Assert.Empty(ResumeSections.Clean(null));
@@ -140,7 +140,7 @@ namespace Portfolio.Tests.UnitTests
         }
 
         [Fact]
-        public void All_IsTheFourMovableSections()
+        public void All_IgnoringOrder_IsTheFourMovableSections()
         {
             Assert.Equal(ResumeSections.MaxCount, ResumeSections.All.Count);
             Assert.Equal(
