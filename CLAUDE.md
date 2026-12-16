@@ -29,6 +29,7 @@ Name a branch `<type>/issue-<number>-<short-description>` when the work has a Gi
 
 - `<type>` is one of `feature` (new behaviour), `bugfix`, `improvement` (refactors, performance, dependency and framework upgrades), `security`, `docs` (including `CLAUDE.md`), `test` (test-only changes) or `ci` (workflows, Dependabot config).
 - The description is a few lower-case words joined by hyphens that say what the branch changes.
+- A branch does what its name says, all of it and nothing else: everything that purpose needs (code, tests, docs, `.bru` files) is done on that branch, and unrelated changes go on a branch of their own.
 - Don't use a `claude/` prefix or a generated name such as `claude/sweet-ride-ukp3mf`. A Claude Code cloud session may start on a branch like that: create a branch named as above from `main` and push that one instead. This rule is standing permission to do so.
 - Dependabot's own `dependabot/…` branches are exempt.
 
