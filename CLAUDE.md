@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Run from the repo root unless noted. Target framework is .NET 10 (`net10.0`), so building needs the .NET 10 SDK.
 
-- Restore/build the solution: `dotnet build Portfolio.sln` (currently 0 errors, ~16 existing nullable warnings in `Core/Entities`)
+- Restore/build the solution: `dotnet build Portfolio.sln` (currently 0 errors and 17 existing warnings: 16 nullable warnings in `Core/Entities` and one QuestPDF `Fonts` deprecation warning in `BaseResumePdfGenerator`)
 - Run the API: `dotnet run --project Portfolio` (from `Portfolio/` also works). Swagger is served at `/swagger` in Development only.
 - Apply migrations manually: `dotnet ef database update --project Infrastructure --startup-project Portfolio`
 - Add a migration: `dotnet ef migrations add <Name> --project Infrastructure --startup-project Portfolio`
-- API smoke testing: the Bruno collection lives in `Portfolio.WebApi/` (`.bru` files, one folder per controller). `Portfolio/Portfolio.http` also exists.
+- API smoke testing: the Bruno collection lives in `Portfolio.WebApi/` (`.bru` files, one folder per controller).
 - Bruno upkeep: when a route or a request DTO changes, update the matching `.bru` file in `Portfolio.WebApi/` in the same change.
 
 Tests live in `Tests/Portfolio.Tests.csproj` (xUnit), which is part of `Portfolio.sln`. Run them with `dotnet test Portfolio.sln`. **Docker Desktop must be running**: the integration tests start a throwaway SQL Server 2022 container through Testcontainers (`Tests/Common/PortfolioApiFactory.cs`) and never touch `ProjectDb`. To run only the unit tests (no Docker needed), use `dotnet test Portfolio.sln --filter "FullyQualifiedName~UnitTests"`.
@@ -59,5 +59,5 @@ Things that are not obvious from any single file:
 
 ## Reference
 
-- `README.md` has the setup steps, the database ERD, and the onion-architecture diagram (`POE_OArch_Diagram.png`). The ERD is out of date in places: it calls the table "Contact", but the code uses `ProfessionalLink`. Check `Core/Entities` before relying on it.
+- `README.md` has the setup steps, the database ERD, and the onion-architecture diagram (`POE_OArch_Diagram.png`). The ERD is a Mermaid diagram written by hand, so when you change an entity or add a migration, update it to match `Core/Entities` and `Infrastructure/Migrations/ApplicationDbContextModelSnapshot.cs`.
 - The companion frontend is a Vite/React app on `http://localhost:5173`. CORS allows that origin and `http://localhost:3000`.

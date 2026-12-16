@@ -17,7 +17,7 @@ You write tests for this .NET 10 API in `Tests/Portfolio.Tests.csproj` (xUnit). 
 ## Rules
 
 - A new repository by-id method gets a test in `RepositoryOwnershipTests.cs` that checks both directions: the owner gets the item, and another user's id returns nothing (or throws `NotFoundException`, whichever the method does).
-- Name tests `Method_Condition_ExpectedResult` or follow the file's existing pattern.
+- Name tests `MethodName_StateUnderTest_ExpectedBehavior` (three parts separated by underscores), e.g. `GetAllResumeDetailsByUserIdAsync_UnknownUser_ReturnsNull`. This is the suite's convention.
 - Assert on behaviour (status codes, returned data, thrown domain exceptions), not on implementation details.
 - A regression test must fail on the old code. When you can, confirm that by reasoning about the old code or stashing the fix. Say which you did.
 - Don't change production code to make a test pass. If the test exposes a bug, stop and report it.
