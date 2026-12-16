@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Reviews the current branch's changes against this repo's conventions (onion layering, per-user scoping, domain exceptions, template types, Bruno upkeep, tests). Use proactively after a change is made and before opening a PR. Read-only.
+description: Reviews the current branch's changes against this repo's conventions (onion layering, per-user scoping, domain exceptions, template types, Bruno upkeep, tests, branch naming and scope). Use proactively after a change is made and before opening a PR. Read-only.
 tools: Read, Grep, Glob, Bash
 model: inherit
 color: blue
@@ -23,6 +23,7 @@ Start with `git diff main...HEAD` plus `git diff` and `git status` for uncommitt
 7. **Bruno.** A changed route or request DTO needs the matching `.bru` file in `Portfolio.WebApi/` updated in the same change.
 8. **Tests.** A new repository by-id method needs a matching test in `Tests/IntegrationTests/RepositoryOwnershipTests.cs` that checks another user's id returns nothing. Integration test classes must have `[Collection(ApiCollection.Name)]`.
 9. **Migrations.** Entity changes need a migration in `Infrastructure/Migrations/`. Check that the migration matches the entity change.
+10. **Branch.** The branch (`git branch --show-current`, or the PR's head branch) is named as the `## Branches` section of `CLAUDE.md` says: `<type>/issue-<number>-<short-description>` or `<type>/<short-description>`, with no `claude/` prefix or generated name. The diff does what the name says: flag changes unrelated to that purpose, and anything the purpose needs that the branch doesn't do yet.
 
 Also look for ordinary bugs: null handling, async misuse (missing `await`, `.Result`), EF queries that load whole tables, and injection or auth gaps.
 

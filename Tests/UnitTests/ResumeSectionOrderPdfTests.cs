@@ -67,7 +67,7 @@ namespace Portfolio.Tests.UnitTests
         /// the permutation tests above fail because the generator throws for it.
         /// </summary>
         [Fact]
-        public void Titles_CoverEveryResumeSection()
+        public void Titles_BothTemplates_CoverEveryResumeSection()
         {
             Assert.Equal(ResumeSections.All.Order(), ClassicTitles.Keys.Order());
             Assert.Equal(ResumeSections.All.Order(), SimplifiedTitles.Keys.Order());

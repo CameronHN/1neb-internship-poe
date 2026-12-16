@@ -23,6 +23,16 @@ When you add a repository method that looks items up by id, add a matching test 
 
 Database: the connection string is `DefaultConnection` in `Portfolio/appsettings.json` (LocalDB `MSSQLLocalDb`, database `ProjectDb`). `ApplicationDbContext.OnConfiguring` has a fallback connection string, but `Program.cs` always configures the context, so the fallback is only used by design-time tools that don't pass the startup project.
 
+## Branches
+
+Name a branch `<type>/issue-<number>-<short-description>` when the work has a GitHub issue, and `<type>/<short-description>` when it doesn't, for example `feature/issue-32-customise-section-order`, `docs/issue-44-fix-stale-documentation` or `bugfix/bruno-auth-folder-order`.
+
+- `<type>` is one of `feature` (new behaviour), `bugfix`, `improvement` (refactors, performance, dependency and framework upgrades), `security`, `docs` (including `CLAUDE.md`), `test` (test-only changes) or `ci` (workflows, Dependabot config).
+- The description is a few lower-case words joined by hyphens that say what the branch changes.
+- A branch does what its name says, all of it and nothing else: everything that purpose needs (code, tests, docs, `.bru` files) is done on that branch, and unrelated changes go on a branch of their own.
+- Don't use a `claude/` prefix or a generated name such as `claude/sweet-ride-ukp3mf`. A Claude Code cloud session may start on a branch like that: create a branch named as above from `main` and push that one instead. This rule is standing permission to do so.
+- Dependabot's own `dependabot/…` branches are exempt.
+
 ## Architecture
 
 Layered, "onion" style, with dependencies pointing inward toward `Core`:
