@@ -18,7 +18,7 @@
 
 ## Overview
 
-**Ostentans** (Latin for "showing off") is a **resume management system** built with .NET Core and Entity Framework, designed to create, manage, and generate professional resumes.
+**Ostentans** (Latin for "showing off") is a **resume management system** built with .NET 10 and Entity Framework Core, designed to create, manage, and generate professional resumes.
 
 ## Purpose
 
@@ -56,8 +56,8 @@ This application serves as a **portfolio of evidence** for the **1Nebula Softwar
 ### Architecture Pattern
 
 - **Clean Architecture** with distinct layers:
-  - `Portfolio.Core` - Domain entities and business logic
-  - `Portfolio.Application` - Application services and use cases
+  - `Portfolio.Core` - Domain entities, DTOs, exceptions and the repository and service interfaces
+  - `Portfolio.Application` - Application services (business logic) and PDF generation
   - `Portfolio.Infrastructure` - Data access
   - `Portfolio.WebApi` - API controllers
   - `Portfolio.Tests` - Unit and integration tests (xUnit, see [Running the Tests](#running-the-tests))
@@ -72,7 +72,7 @@ The application uses **SQL Server** with the following main entities:
 - **Education** - Educational background
 - **Skill** - Technical and soft skills with proficiency levels
 - **Certification** - Professional certifications
-- **Contact** - Social media links
+- **ProfessionalLink** - Professional and social media links (a link type and a URL)
 - **ProfessionalSummary** - Resume summary/objective
 - **Title** - Resume titles/headings
 - **SavedResume** - Saved resume data
@@ -116,7 +116,7 @@ Before running the application, ensure you have:
    ```
    {
      "ConnectionStrings": {
-       "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=PortfolioDB;Trusted_Connection=true;MultipleActiveResultSets=true"
+       "DefaultConnection": "Server=(localdb)\\MSSQLLocalDb;Database=ProjectDb;Trusted_Connection=True;"
      }
    }
    ```
@@ -127,9 +127,14 @@ Before running the application, ensure you have:
    dotnet restore
    ```
 
-4. **Apply Database Migrations:**
+4. **Apply Database Migrations (optional):**
+
+   The API applies pending migrations automatically every time it starts, so you can skip this step. To create or update the database without starting the API, use the EF Core CLI. It must be version 10 to match the project:
 
    ```
+   # Install the EF Core CLI once (or update it with: dotnet tool update --global dotnet-ef)
+   dotnet tool install --global dotnet-ef
+
    # From the root directory
    dotnet ef database update --project Infrastructure --startup-project Portfolio
    ```
@@ -166,6 +171,7 @@ Before running the application, ensure you have:
    The application is configured to accept requests from:
 
    - `http://localhost:5173` ([Vite/React frontend](https://github.com/CameronHN/1neb-internship-poe-frontend))
+   - `http://localhost:3000`
 
 ### Database Seeding
 
@@ -229,19 +235,20 @@ erDiagram
         VARCHAR(100) FirstName
         VARCHAR(100) LastName
         NVARCHAR(MAX) PhoneNumber
-        NVARCHAR(MAX) Email
+        NVARCHAR(256) Email
     }
 
-    Contact {
+    ProfessionalLink {
         GUID Id PK
-        VARCHAR(100) ContactUrl
+        VARCHAR(100) LinkType
+        VARCHAR(100) Link
         GUID UserId FK
     }
 
     SavedResume {
         GUID Id PK
-        VARCHAR(100) Name
-        VARCHAR(MAX) Data
+        VARCHAR(200) Name
+        NVARCHAR(MAX) Data
         VARCHAR(100) TemplateType
         DATETIME2(7) CreatedAt
         GUID UserId FK
@@ -259,10 +266,10 @@ erDiagram
         GUID UserId FK
     }
 
-    Skills {
+    Skill {
         GUID Id PK
         VARCHAR(100) SkillName
-        VARCHAR(100) SkillLevel
+        VARCHAR(100) ProficiencyLevel
         GUID UserId FK
     }
 
@@ -271,7 +278,7 @@ erDiagram
         VARCHAR(100) CertificationName
         VARCHAR(100) IssuingOrganisation
         VARCHAR(100) CredentialUrl
-        DATE IssueDate
+        DATE IssuedDate
         DATE ExpiryDate
         GUID UserId FK
     }
@@ -302,11 +309,11 @@ erDiagram
         GUID UserId FK
     }
 
-    User ||--o{ Contact : "has"
+    User ||--o{ ProfessionalLink : "has"
     User ||--o{ SavedResume : "creates"
     User ||--o{ ProfessionalSummary : "has"
     User ||--o{ Title : "has"
-    User ||--o{ Skills : "has"
+    User ||--o{ Skill : "has"
     User ||--o{ Certification : "has"
     User ||--o{ Experience : "has"
     User ||--o{ Education : "has"
