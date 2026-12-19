@@ -23,6 +23,12 @@ When you add a repository method that looks items up by id, add a matching test 
 
 Database: the connection string is `DefaultConnection` in `Portfolio/appsettings.json` (LocalDB `MSSQLLocalDb`, database `ProjectDb`). `ApplicationDbContext.OnConfiguring` has a fallback connection string, but `Program.cs` always configures the context, so the fallback is only used by design-time tools that don't pass the startup project.
 
+## CI
+
+- `.github/workflows/ci.yml` runs on every pull request and push to `main`: restore, the vulnerable-package check, a Release build and all tests (`ubuntu-latest` has Docker, so the integration tests run there too). The check is `.github/scripts/find-vulnerable-packages.sh`, which fails the build on any package, direct or transitive, with a known advisory of any severity.
+- `.github/workflows/vulnerability-scan.yml` runs the same script on `main` every four hours, and on demand, and keeps one open issue labelled `security` up to date with the findings.
+- `.github/dependabot.yml` opens monthly grouped minor and patch updates for NuGet and GitHub Actions. It holds back major updates of `Microsoft.*` packages, because they follow the .NET version.
+
 ## Branches
 
 Name a branch `<type>/issue-<number>-<short-description>` when the work has a GitHub issue, and `<type>/<short-description>` when it doesn't, for example `feature/issue-32-customise-section-order`, `docs/issue-44-fix-stale-documentation` or `bugfix/bruno-auth-folder-order`.

@@ -11,8 +11,8 @@ You write tests for this .NET 10 API in `Tests/Portfolio.Tests.csproj` (xUnit). 
 ## Where tests go
 
 - `Tests/UnitTests/`: no database. Mock the repository interfaces from `Core/Contracts` with NSubstitute, and test services from `Application/Services` and `ExceptionHandlingMiddleware`. See `SavedResumeServiceTests.cs`.
-- `Tests/IntegrationTests/`: every class gets `[Collection(ApiCollection.Name)]` and takes `PortfolioApiFactory` in its constructor. The factory runs the real `Program.cs` against a throwaway SQL Server 2022 container (Testcontainers) with `ValidateOnBuild`/`ValidateScopes` on. Never point a test at `ProjectDb`.
-- `Tests/Common/`: the shared helpers. Use the `TestClients.cs` HTTP helpers with `https://localhost`, because the auth cookie is `Secure`. Use `PdfText.cs` to assert on generated PDF text. Use `OwnershipTestData.cs` to seed two users.
+- `Tests/IntegrationTests/`: every class gets `[Collection(ApiCollection.Name)]` and takes `PortfolioApiFactory` in its constructor. The factory runs the real `Program.cs` against a throwaway SQL Server 2022 container (Testcontainers) with `ValidateOnBuild`/`ValidateScopes` on. Never point a test at `ProjectDb`. For ownership tests, `OwnershipTestData.CreateUserWithItemsAsync` (in `Tests/IntegrationTests/OwnershipTestData.cs`) creates a new user with one item of each type; call it once per user.
+- `Tests/Common/`: the shared helpers. Use the `TestClients.cs` HTTP helpers with `https://localhost`, because the auth cookie is `Secure`. Use `PdfText.cs` to assert on generated PDF text. Use `TestHosts.WithSettings` for a separate host with extra configuration, for example to test rate limits.
 
 ## Rules
 
