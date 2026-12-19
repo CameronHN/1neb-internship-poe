@@ -40,6 +40,27 @@ jobs:
       - name: Restore
         run: dotnet restore Portfolio.sln
 
+      # Fails on any package, direct or transitive, with a known advisory of any severity.
+      # dotnet list exits 0 even when it finds some, so the step reads its JSON output.
+      - name: Check for vulnerable packages
+        run: |
+          report="$RUNNER_TEMP/vulnerable-packages.json"
+          dotnet list Portfolio.sln package --vulnerable --include-transitive --format json > "$report"
+          hits=$(jq -r '
+            .projects[]
+            | (.path | split("/") | last) as $project
+            | .frameworks[]?
+            | (.topLevelPackages[]?, .transitivePackages[]?)
+            | . as $pkg
+            | .vulnerabilities[]?
+            | "\($project): \($pkg.id) \($pkg.resolvedVersion) (\(.severity)) \(.advisoryurl)"
+          ' "$report")
+          if [ -n "$hits" ]; then
+            while IFS= read -r hit; do echo "::error title=Vulnerable package::$hit"; done <<< "$hits"
+            exit 1
+          fi
+          echo "No vulnerable packages found."
+
       - name: Build
         run: dotnet build Portfolio.sln --no-restore --configuration Release
 
