@@ -209,6 +209,8 @@ The integration tests start a temporary SQL Server 2022 container with Testconta
 - `Tests/IntegrationTests/`: repository ownership, dependency injection, authorization and the resume API, run against the real application
 - `Tests/Common/`: shared test setup
 
+CI (`.github/workflows/ci.yml`) runs a vulnerable-package check, the build and all the tests on every pull request and push to `main`. `.github/workflows/vulnerability-scan.yml` checks `main`'s NuGet packages for known vulnerabilities every four hours.
+
 ## Project Structure
 
 ```
