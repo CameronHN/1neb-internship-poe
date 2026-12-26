@@ -4,8 +4,10 @@ using Portfolio.Core.Entities;
 using Portfolio.Infrastructure;
 using Portfolio.Infrastructure.Persistence;
 using Portfolio.Infrastructure.Persistence.Seeding;
+using Portfolio.WebApi.Cors;
 using Portfolio.WebApi.Middleware;
 using Portfolio.WebApi.RateLimiting;
+using Portfolio.WebApi.ReverseProxy;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Community;
@@ -17,23 +19,8 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
 
-// Add CORS
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy(
-        "AllowAll",
-        policy =>
-        {
-            policy
-                .WithOrigins("http://localhost:5173", "http://localhost:3000")
-                .AllowAnyMethod()
-                .AllowAnyHeader()
-                .AllowCredentials()
-                // Lets the frontend read when a rate-limited request can be retried.
-                .WithExposedHeaders("Retry-After");
-        }
-    );
-});
+// Add CORS (allowed origins are in the "Cors" section of the appsettings files)
+builder.Services.AddFrontendCors();
 
 // Add Infrastructure (DbContext, repositories, DbInitialiser) and Application (services)
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -113,6 +100,9 @@ using (var scope = app.Services.CreateScope())
     await dbInitialiser.InitialiseAsync(seed);
 }
 
+// First, so everything after it sees the real client IP and scheme behind a reverse proxy.
+app.UseTrustedProxies();
+
 // Security headers on every response, including errors and 429s.
 app.Use(
     async (context, next) =>
@@ -148,7 +138,7 @@ else
 app.UseHttpsRedirection();
 
 // Enable CORS
-app.UseCors("AllowAll");
+app.UseCors(CorsSetup.FrontendPolicy);
 
 // Add authentication and authorization middleware
 app.UseAuthentication();

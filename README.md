@@ -77,6 +77,8 @@ The application uses **SQL Server** with the following main entities:
 - **Title** - Resume titles/headings
 - **SavedResume** - Saved resume data
 
+It also has the ASP.NET Core Identity tables and **DataProtectionKeys**, the keys that encrypt the login cookie.
+
 ## Configuration and Setup
 
 ### Prerequisites
@@ -168,16 +170,34 @@ Before running the application, ensure you have:
 
 3. **CORS Configuration:**
 
-   The application is configured to accept requests from:
+   In Development, the application accepts requests from these origins, listed under `Cors:AllowedOrigins` in `appsettings.Development.json`:
 
    - `http://localhost:5173` ([Vite/React frontend](https://github.com/CameronHN/1neb-internship-poe-frontend))
    - `http://localhost:3000`
+
+   Other environments allow no origins until you set them (see [Deployment Settings](#deployment-settings)).
 
 ### Database Seeding
 
 The application includes automatic database seeding with initial data. This runs automatically on startup through the `DbInitialiser` service. This is deterministic and will not automatically reseed every time the application is run.
 
 Seeding only happens in the `Development` environment, or when `Database:SeedOnStartup` is `true`, so other environments never get fake accounts. Pending migrations are applied on startup in every environment.
+
+### Deployment Settings
+
+Set these for the environment you deploy to, in its `appsettings.{Environment}.json` or as environment variables (`__` separates the levels, and lists are numbered from 0):
+
+| Setting | Environment variable | What to set |
+| --- | --- | --- |
+| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | The SQL Server connection string. |
+| `Cors:AllowedOrigins` | `Cors__AllowedOrigins__0` | The frontend's origin, for example `https://resume.example.com`. Not needed when the frontend and API share an origin. |
+| `Auth:CookieSameSite` | `Auth__CookieSameSite` | `None` if the frontend and API are on unrelated domains. Otherwise keep the default, `Lax`. |
+| `ReverseProxy:TrustedProxies` | `ReverseProxy__TrustedProxies__0` | The IP address (`10.0.0.5`) or CIDR range (`10.0.0.0/24`) of every reverse proxy or load balancer in front of the API. |
+
+- **HTTPS is required**, because the login cookie is only sent over HTTPS.
+- **Reverse proxies:** without `ReverseProxy:TrustedProxies`, the API sees every visitor as the proxy, so they all share one login limit and one demo quota. List only your own proxies, because the API believes the client address they report. An invalid value stops the API from starting.
+- **Proxies without a fixed address:** some platforms, such as Azure App Service, don't give their proxy a known address. Leave the list empty there and set the environment variable `ASPNETCORE_FORWARDEDHEADERS_ENABLED` to `true` instead. This trusts the last proxy whatever its address, so only use it when the API can't be reached except through the platform's proxy.
+- **Login cookie keys** are kept in the `DataProtectionKeys` table, so logins survive a restart and work across several servers. They are not encrypted there: anyone who can read the table can forge a login, so restrict access to the database and its backups.
 
 ### API Testing
 
@@ -309,6 +329,12 @@ erDiagram
         VARCHAR(100) Major
         VARCHAR(100) Achievement
         GUID UserId FK
+    }
+
+    DataProtectionKeys {
+        INT Id PK
+        NVARCHAR(MAX) FriendlyName
+        NVARCHAR(MAX) Xml
     }
 
     User ||--o{ ProfessionalLink : "has"

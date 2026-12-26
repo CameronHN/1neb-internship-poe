@@ -17,10 +17,29 @@ namespace Portfolio.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.21")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
+                });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
@@ -560,7 +579,7 @@ namespace Portfolio.Infrastructure.Migrations
             modelBuilder.Entity("Portfolio.Core.Entities.ProfessionalLink", b =>
                 {
                     b.HasOne("Portfolio.Core.Entities.ApplicationUser", "User")
-                        .WithMany("Contacts")
+                        .WithMany("ProfessionalLinks")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -616,11 +635,11 @@ namespace Portfolio.Infrastructure.Migrations
                 {
                     b.Navigation("Certifications");
 
-                    b.Navigation("Contacts");
-
                     b.Navigation("Educations");
 
                     b.Navigation("Experiences");
+
+                    b.Navigation("ProfessionalLinks");
 
                     b.Navigation("ProfessionalSummaries");
 

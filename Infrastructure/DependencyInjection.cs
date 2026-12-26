@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,14 @@ namespace Portfolio.Infrastructure
                     b => b.MigrationsAssembly("Portfolio.Infrastructure")
                 )
             );
+
+            // Keeps the keys that encrypt the login cookie in the database, so logins survive a
+            // restart or redeploy and work across several servers. The fixed name matters: by
+            // default the keys are tied to the folder the app runs from.
+            services
+                .AddDataProtection()
+                .SetApplicationName("Portfolio")
+                .PersistKeysToDbContext<ApplicationDbContext>();
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IExperienceRepository, ExperienceRepository>();
