@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Core.Entities;
 
 namespace Portfolio.Infrastructure.Persistence
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+    public class ApplicationDbContext
+        : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>,
+            IDataProtectionKeyContext
     {
         public ApplicationDbContext() { }
 
@@ -31,6 +34,9 @@ namespace Portfolio.Infrastructure.Persistence
         public DbSet<Title> Title { get; set; }
 
         public DbSet<ApplicationUser> User { get; set; }
+
+        /// <summary>The keys that encrypt the login cookie. Managed by ASP.NET Core.</summary>
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
